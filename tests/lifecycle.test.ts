@@ -126,6 +126,16 @@ describe('listing lifecycle', () => {
       'reserve',
     );
     assert.equal(
+      resolveBookingAction({
+        event: base({ bookingMethod: 'reserve', pricing: 'paid', priceAmountMinor: 2500, currency: 'RWF' }),
+        confirmedUsed: 0,
+        existing: null,
+        userId: 'u2',
+        nowMs: now,
+      }),
+      'request',
+    );
+    assert.equal(
       resolveBookingAction({ event, confirmedUsed: 0, existing: null, userId: 'u1', nowMs: now }),
       'manage',
     );

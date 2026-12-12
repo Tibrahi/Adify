@@ -46,6 +46,14 @@ export function appBaseUrl(): string {
   return raw.replace(/\/+$/, '');
 }
 
+export function passwordResetLink(email: string, token: string, baseUrl = appBaseUrl()): string {
+  const url = new URL('/auth', baseUrl);
+  url.searchParams.set('mode', 'reset');
+  url.searchParams.set('email', email);
+  url.searchParams.set('token', token);
+  return url.toString();
+}
+
 export function excerpt(text: string, max = 160): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;

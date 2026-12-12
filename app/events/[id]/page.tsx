@@ -258,7 +258,12 @@ export default async function EventDetails({
                       <Icon name="settings" className="text-white" /> Manage this listing
                     </Link>
                   ) : (
-                    <BookingForm eventId={event.id} action={action} maxSpots={event.spotsPerBooking} authed={Boolean(user)} />
+                    <BookingForm eventId={event.id} action={action} maxSpots={event.spotsPerBooking} authed={Boolean(user)} paid={event.pricing === 'paid'} />
+                  )}
+                  {event.pricing === 'paid' && (
+                    <p className="mt-3 rounded-md bg-adify-mist px-3 py-2 text-xs leading-5 text-adify-action-dark">
+                      ADIFY does not process payments. The organizer will arrange payment with you directly and review your booking request.
+                    </p>
                   )}
                 </>
               )}

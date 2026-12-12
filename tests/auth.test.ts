@@ -16,6 +16,7 @@ import {
   updateUser,
 } from '../lib/repo';
 import { cleanupDb, isolateDb } from './helpers';
+import { passwordResetLink } from '../lib/util';
 
 const file = isolateDb('auth');
 after(() => cleanupDb(file));
@@ -33,6 +34,16 @@ describe('password hashing', () => {
     const a = await hashPassword('same-password1');
     const b = await hashPassword('same-password1');
     assert.notEqual(a, b);
+  });
+});
+
+describe('password reset links', () => {
+  it('targets the implemented auth route and safely encodes credentials', () => {
+    const link = new URL(passwordResetLink('name+tag@example.com', '12345678', 'https://adify.example/'));
+    assert.equal(link.pathname, '/auth');
+    assert.equal(link.searchParams.get('mode'), 'reset');
+    assert.equal(link.searchParams.get('email'), 'name+tag@example.com');
+    assert.equal(link.searchParams.get('token'), '12345678');
   });
 });
 

@@ -32,11 +32,13 @@ export function BookingForm({
   action,
   maxSpots,
   authed,
+  paid,
 }: {
   eventId: string;
   action: BookingAction;
   maxSpots: number;
   authed: boolean;
+  paid: boolean;
 }) {
   const bound = bookingAction.bind(null, eventId);
   const [state, formAction, pending] = useActionState(bound, initial);
@@ -110,7 +112,9 @@ export function BookingForm({
       <SubmitButton action={action} pending={pending} />
       {(action === 'request' || action === 'waitlist') && (
         <p className="text-xs text-adify-muted">
-          {action === 'request'
+          {paid && action === 'request'
+            ? 'The organizer must review your request and arrange payment directly. ADIFY does not process payments.'
+            : action === 'request'
             ? 'A request is not a confirmed reservation — the organizer reviews it first.'
             : 'You will be notified if a spot opens up.'}
         </p>

@@ -401,6 +401,8 @@ export function EventWizard({
           ))}
         </div>
         {pricing === 'paid' && (
+          <div className="space-y-3">
+          <p className="rounded-md bg-adify-mist px-3 py-2 text-sm text-adify-action-dark">ADIFY does not collect payments. You will arrange payment with attendees directly and should approve bookings only after confirming payment.</p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="ev-price" className={labelCls}>Price {req}</label>
@@ -420,6 +422,7 @@ export function EventWizard({
               <CurrencySelect name="currency" label={<>Currency {req}</>} defaultCode={e?.currency ?? ''} required={pricing === 'paid'} />
               <FieldError message={fe.currency} />
             </div>
+          </div>
           </div>
         )}
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Capacity">
@@ -442,7 +445,7 @@ export function EventWizard({
             <label htmlFor="ev-method" className={labelCls}>Booking method {req}</label>
             <select id="ev-method" name="bookingMethod" required defaultValue={e?.bookingMethod ?? 'request'} className={inputCls}>
               <option value="request">Request (organizer approves)</option>
-              <option value="reserve">Reserve (instant confirmation)</option>
+              <option value="reserve">Reserve (instant confirmation for free events)</option>
             </select>
           </div>
           <div>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { MarkAllButton, MarkReadButton } from '@/components/NotificationButtons';
-import { EmptyState } from '@/components/States';
+import { EmptyState, ErrorState } from '@/components/States';
 import { getCurrentUser } from '@/lib/auth';
 import { formatRelative } from '@/lib/dates';
 import { listUserNotifications } from '@/lib/repo';
@@ -9,8 +9,8 @@ export const metadata = { title: 'Notifications' };
 
 export default async function NotificationsPage() {
   const user = (await getCurrentUser())!;
-  const notes = await listUserNotifications(user.id, 50).catch(() => []);
-  const unread = notes.filter((n) => !n.readAt).length;
+  const notes = await listUserNotifications(user.id, 50).catch(() => null);
+  const unread = notes?.filter((n) => !n.readAt).length ?? 0;
 
   return (
     <div className="space-y-4">
@@ -18,7 +18,7 @@ export default async function NotificationsPage() {
         <h1 className="text-2xl font-bold">Notifications</h1>
         {unread > 0 && <MarkAllButton />}
       </div>
-      {notes.length === 0 ? (
+      {notes === null ? <ErrorState body="Your notifications could not be loaded. Please try again." retryHref="/dashboard/notifications" /> : notes.length === 0 ? (
         <EmptyState
           title="No notifications"
           body="Booking updates, event changes and moderation decisions will appear here."

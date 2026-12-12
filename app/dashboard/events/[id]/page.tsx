@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CancelBookingButton, CancelEventButton, DecideButtons, PublishButton, UnpublishButton } from '@/components/DashboardActions';
 import { Icon } from '@/components/Icon';
+import { ErrorState } from '@/components/States';
 import { getCurrentUser } from '@/lib/auth';
 import { formatEventDateTime, formatMoneyMinor, formatRelative, eventPriceMinor } from '@/lib/dates';
 import { lifecycleOf } from '@/lib/events';
@@ -26,10 +27,12 @@ export default async function ManageEventPage({
   const event = await getEventById(id).catch(() => null);
   if (!event || event.ownerId !== user.id) notFound();
 
-  const [bookings, used] = await Promise.all([
-    listEventBookings(id).catch(() => []),
-    confirmedSpots(id).catch(() => 0),
+  const [bookingsResult, usedResult] = await Promise.all([
+    listEventBookings(id).catch(() => null),
+    confirmedSpots(id).catch(() => null),
   ]);
+  const bookings = bookingsResult ?? [];
+  const used = usedResult ?? 0;
   const attendeeNames = await getOwnerNames(bookings.map((b) => b.userId)).catch(
     (): Record<string, string> => ({}),
   );
@@ -66,7 +69,7 @@ export default async function ManageEventPage({
             </p>
             {event.capacityType === 'limited' && typeof event.capacity === 'number' && (
               <p className="mt-1 text-sm text-adify-muted">
-                {used} of {event.capacity} spots confirmed · {counts.pending} pending · {counts.waitlisted} waitlisted
+                {usedResult === null ? 'Capacity status is temporarily unavailable.' : `${used} of ${event.capacity} spots confirmed · ${counts.pending} pending · ${counts.waitlisted} waitlisted`}
               </p>
             )}
           </div>
@@ -89,7 +92,10 @@ export default async function ManageEventPage({
 
       <section className="rounded-lg border border-adify-line bg-white p-4 sm:p-5" aria-label="Booking requests">
         <h2 className="text-lg font-bold">Booking requests</h2>
-        {bookings.length === 0 ? (
+        {event.pricing === 'paid' && (
+          <p className="mt-1 text-sm text-adify-muted">Paid entry is handled directly between you and the attendee. Confirm payment before approving a request; ADIFY does not process or verify payments.</p>
+        )}
+        {bookingsResult === null ? <div className="mt-3"><ErrorState body="Booking requests could not be loaded. Please try again." retryHref={`/dashboard/events/${event.id}`} /></div> : bookings.length === 0 ? (
           <p className="mt-1 text-sm text-adify-muted">
             No booking requests yet. Share your listing to get attendees.
           </p>

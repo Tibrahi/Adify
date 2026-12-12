@@ -55,6 +55,9 @@ export function resolveBookingAction(ctx: BookingContext): BookingAction {
   if (left !== null && left <= 0) {
     return event.waitlistEnabled ? 'waitlist' : 'soldout';
   }
+  // There is no payment gateway or payment-verification workflow in ADIFY.
+  // Paid listings must be reviewed by the organizer before they can confirm.
+  if (event.pricing === 'paid') return 'request';
   return event.bookingMethod === 'reserve' ? 'reserve' : 'request';
 }
 

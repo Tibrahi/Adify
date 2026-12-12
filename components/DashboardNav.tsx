@@ -10,6 +10,7 @@ const ITEMS: { href: string; label: string; icon: IconName; match: string }[] = 
   { href: '/dashboard', label: 'Overview', icon: 'home', match: '/dashboard' },
   { href: '/discover', label: 'Discover events', icon: 'search', match: '/discover' },
   { href: '/dashboard/bookings', label: 'My bookings', icon: 'bookings', match: '/dashboard/bookings' },
+  { href: '/dashboard/events/new', label: 'Create event', icon: 'create', match: '/dashboard/events/new' },
   { href: '/dashboard/events', label: 'My events', icon: 'calendar', match: '/dashboard/events' },
   { href: '/dashboard/notifications', label: 'Notifications', icon: 'notifications', match: '/dashboard/notifications' },
 ];
@@ -17,7 +18,9 @@ const ITEMS: { href: string; label: string; icon: IconName; match: string }[] = 
 function NavList({ unread, onNavigate }: { unread: number; onNavigate?: () => void }) {
   const pathname = usePathname();
   const isActive = (item: (typeof ITEMS)[number]) =>
-    item.href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(item.match);
+    item.href === '/dashboard' ? pathname === '/dashboard'
+      : item.href === '/dashboard/events' ? pathname.startsWith(item.match) && !pathname.startsWith('/dashboard/events/new')
+      : pathname.startsWith(item.match);
   return (
     <nav aria-label="Dashboard" className="space-y-1">
       <p className="px-3 pb-2 pt-4 text-[11px] font-bold uppercase tracking-[0.13em] text-adify-muted">Workspace</p>

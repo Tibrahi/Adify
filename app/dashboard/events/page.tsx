@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { EmptyState } from '@/components/States';
+import { EmptyState, ErrorState } from '@/components/States';
 import { Icon } from '@/components/Icon';
 import { getCurrentUser } from '@/lib/auth';
 import { formatEventDateTime } from '@/lib/dates';
@@ -29,10 +29,8 @@ export default async function MyEventsPage({
   const tab = typeof sp.tab === 'string' ? sp.tab : 'all';
   // Owner scope is small; one query + local tab filter keeps behavior exact
   // for the derived "completed" lifecycle.
-  const { items } = await listEvents({ ownerId: user.id, sort: 'created_desc', limit: 100 }).catch(() => ({
-    items: [],
-    total: 0,
-  }));
+  const eventsResult = await listEvents({ ownerId: user.id, sort: 'created_desc', limit: 100 }).catch(() => null);
+  const items = eventsResult?.items ?? [];
   const now = serverNowMs();
   const filtered = items.filter((e) => {
     if (tab === 'all') return true;
@@ -40,7 +38,8 @@ export default async function MyEventsPage({
     if (tab === 'published') return e.status === 'published' && lifecycleOf(e, now) !== 'completed';
     return e.status === tab;
   });
-  const used = await confirmedSpotsMany(filtered.map((e) => e.id)).catch(() => ({}) as Record<string, number>);
+  const usedResult = eventsResult ? await confirmedSpotsMany(filtered.map((e) => e.id)).catch(() => null) : null;
+  const used = usedResult ?? {};
 
   return (
     <div className="space-y-4">
@@ -69,7 +68,7 @@ export default async function MyEventsPage({
         })}
       </div>
 
-      {filtered.length === 0 ? (
+      {!eventsResult || !usedResult ? <ErrorState body="Your event listings could not be loaded. Please try again." retryHref="/dashboard/events" /> : filtered.length === 0 ? (
         <EmptyState
           title="Nothing here yet"
           body="Create your first public event or ceremony to see it in this workspace."

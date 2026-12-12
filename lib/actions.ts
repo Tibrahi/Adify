@@ -37,7 +37,7 @@ import {
 import { deleteCover, saveCover } from './storage';
 import type { BookingStatus } from './types';
 import { eventPriceMinor } from './dates';
-import { appBaseUrl, normalizeEmail, randomCode, safeNextPath } from './util';
+import { normalizeEmail, passwordResetLink, randomCode, safeNextPath } from './util';
 import { clampInt, isCountryCode, isEmail, passwordIssues } from './validate';
 
 // ---------- shared action result ----------
@@ -191,7 +191,7 @@ export async function forgotPasswordAction(_prev: ActionResult, formData: FormDa
     if (recent < 5) {
       const token = randomCode(8);
       const codeRow = await createCode({ userId: user.id, purpose: 'password_reset', codeHash: hashCode(token), ttlMinutes: 30 });
-      const link = `${appBaseUrl()}/auth/reset?token=${token}&email=${encodeURIComponent(email)}`;
+      const link = passwordResetLink(email, token);
       const mail = resetEmail(link);
       await sendTracked({ key: `reset:${user.id}:${codeRow.id}`, to: email, subject: mail.subject, text: mail.text, html: mail.html });
     }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CancelBookingButton } from '@/components/DashboardActions';
-import { EmptyState } from '@/components/States';
+import { EmptyState, ErrorState } from '@/components/States';
 import { getCurrentUser } from '@/lib/auth';
 import { formatEventDateTime } from '@/lib/dates';
 import { listUserBookings } from '@/lib/repo';
@@ -31,7 +31,7 @@ export default async function BookingsPage({
       : (['pending', 'confirmed', 'waitlisted', 'cancelled'] as BookingStatus[]).includes(tab as BookingStatus)
         ? (tab as BookingStatus)
         : undefined;
-  const rows = await listUserBookings(user.id, status ? { status } : {}).catch(() => []);
+  const rows = await listUserBookings(user.id, status ? { status } : {}).catch(() => null);
 
   return (
     <div className="space-y-4">
@@ -55,7 +55,7 @@ export default async function BookingsPage({
         })}
       </div>
 
-      {rows.length === 0 ? (
+      {rows === null ? <ErrorState body="Your bookings could not be loaded. Please try again." retryHref="/dashboard/bookings" /> : rows.length === 0 ? (
         <EmptyState
           title="No bookings here"
           body="When you request or reserve spots at events, they will appear in this list."
@@ -78,8 +78,8 @@ export default async function BookingsPage({
                   <Link href={`/events/${event.id}`} className="font-bold hover:underline">
                     {event.title}
                   </Link>
-                  <span className="rounded bg-adify-wash px-2 py-0.5 text-xs font-medium">{booking.status}</span>
-                  <span className="text-xs text-adify-muted">{booking.reference}</span>
+                <span className="rounded bg-adify-wash px-2 py-0.5 text-xs font-medium">{booking.status}</span>
+                <span className="text-xs text-adify-muted">{booking.reference}</span>
                 </div>
                 <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                   <div className="flex gap-2">
@@ -106,6 +106,11 @@ export default async function BookingsPage({
                 {showAccess && (
                   <p className="mt-2 rounded-md bg-adify-mist px-3 py-2 text-sm">
                     <strong>Access:</strong> {event.onlineAccess}
+                  </p>
+                )}
+                {event.pricing === 'paid' && (
+                  <p className="mt-2 rounded-md bg-adify-mist px-3 py-2 text-sm text-adify-action-dark">
+                    Paid entry is arranged with the organizer. ADIFY does not process payments.
                   </p>
                 )}
                 {active && (
