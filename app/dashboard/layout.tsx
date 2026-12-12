@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-dvh bg-adify-bg">
       <DashboardNav userName={user.fullName} unread={unread} />
       <div className="lg:pl-64">
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 py-6 lg:-ml-0">
+        <main id="main" className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
           {children}
         </main>
       </div>
