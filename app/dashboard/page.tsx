@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
+import { DashboardHero } from '@/components/DashboardHero';
 import { getCurrentUser } from '@/lib/auth';
 import { formatEventDateTime, formatRelative } from '@/lib/dates';
 import { lifecycleOf } from '@/lib/events';
@@ -39,16 +40,7 @@ export default async function DashboardHome() {
 
   return (
     <div className="space-y-7">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-adify-action">Workspace overview</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Good to see you, {firstName}</h1>
-          <p className="mt-2 text-sm text-adify-muted">Here’s what’s happening with your events and bookings.</p>
-        </div>
-        <Link href="/dashboard/events/new" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-adify-action px-4 py-2 text-sm font-bold text-white hover:bg-adify-action-dark sm:self-auto">
-          <Icon name="create" className="text-white" /> Create an event
-        </Link>
-      </header>
+      <DashboardHero firstName={firstName} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Link href="/dashboard/events" className="group rounded-xl border border-adify-line bg-white p-5 transition-colors hover:border-adify-action/40">
